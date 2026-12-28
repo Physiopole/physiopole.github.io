@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Ma séance · Physiopole</title>
+<style>
+body{margin:0;background:#10160d;color:#fff;font:16px/1.5 system-ui,sans-serif;text-align:center}
+main{max-width:520px;margin:auto;padding:20px 16px 50px}
+h1{font-size:1.9rem;font-style:italic;text-transform:uppercase;margin:4px 0}
+.k{color:#7cc142;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+.c{background:#1d2817;border-left:6px solid #7cc142;border-radius:14px;padding:12px;margin:10px 0;text-align:left}
+#t{font-size:6.5rem;font-weight:900;font-variant-numeric:tabular-nums;border:10px solid #7cc142;border-radius:50%;width:240px;height:240px;display:flex;align-items:center;justify-content:center;margin:18px auto}
+.repos #t{border-color:#4bb8e8}.fin #t{color:#ff8a3d;border-color:#ff8a3d}
+button{font:800 1.1rem system-ui;border:0;border-radius:99px;padding:15px 26px;margin:6px;background:#7cc142;color:#10160d}
+button.s{background:#2c3a24;color:#fff}
+</style></head><body><main>
+<div class="k">Physiopole</div><h1 id="titre">Ma séance</h1>
+<div id="debut"><div id="liste"></div><button id="go">C’est parti</button></div>
+<div id="jeu" hidden><div class="k" id="phase"></div><h1 id="nom"></h1><div id="t"></div><div id="info" class="c"></div><button id="act"></button><button id="pass" class="s">Passer</button></div>
+<p><small>En cas de douleur inhabituelle, arrêtez et contactez votre kinésithérapeute.</small></p>
+</main><script>
+var $=i=>document.getElementById(i),S={n:'',e:[]};
+try{S=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch(e){}
+function sec(x){x=String(x||'').toLowerCase().replace(',','.');var m=x.match(/([\d.]+)\s*(?:min|mn|m|'|’)\s*(\d*)/);if(m)return Math.round(m[1]*60+ +m[2]);return Math.round(parseFloat(x))||0}
+function detail(x){return [['Séries',1],['Répétitions',2],['Durée (s)',7],['Charge',3],['Tempo',4],['Repos',5],['Contraction',6]].filter(a=>x[a[1]]).map(a=>a[0]+' : '+x[a[1]]).join(' · ')}
+function bloc(z,a,b){var d=document.createElement('div'),s=document.createElement('b'),p=document.createElement('div');d.className='c';s.textContent=a;p.textContent=b;d.append(s,p);z.appendChild(d)}
+var E=Array.isArray(S.e)?S.e:[],pas=[];
+if(S.n)$('titre').textContent=S.n;
+E.forEach(function(x,i){var nom=x[0]||'Exercice '+(i+1);bloc($('liste'),(i+1)+'. '+nom,detail(x));
+var n=Math.min(30,parseInt(x[1])||1),d=sec(x[7]),r=sec(x[5]);
+for(var k=1;k<=n;k++){var p='Exercice '+(i+1)+'/'+E.length+' · série '+k+'/'+n;
+if(d)pas.push({p:'Préparez-vous',n:nom,d:5,x:x,c:'repos'});
+pas.push({p:p,n:nom,d:d,x:x,c:''});
+if(r&&(k<n||i<E.length-1))pas.push({p:'Repos',n:nom,d:r,x:x,c:'repos'})}});
+if(!pas.length){$('liste').textContent='Aucune séance dans ce lien.';$('go').hidden=true}
+var i=0,h,fin,reste,dernier,ac,veille;
+function bip(f,d){if(!ac)return;var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)}
+function stop(){clearInterval(h);h=null}
+function aff(n){$('t').textContent=n>59?Math.floor(n/60)+':'+String(n%60).padStart(2,'0'):n;$('jeu').classList.toggle('fin',n<=5)}
+function lance(ms){fin=Date.now()+ms;dernier=null;h=setInterval(tic,100);tic();$('act').textContent='Pause'}
+function tic(){var n=Math.max(0,Math.ceil((fin-Date.now())/1000));aff(n);if(n!==dernier){dernier=n;if(n<=5&&n>0)bip(800,.15);if(n===0){bip(1400,.6);i++;montre()}}}
+function montre(){stop();reste=0;var s=pas[i];$('jeu').className=s?s.c:'';
+if(!s){$('phase').textContent='Bravo !';$('nom').textContent='Séance terminée';$('t').textContent='✓';$('info').hidden=$('act').hidden=$('pass').hidden=true;return}
+$('phase').textContent=s.p;$('nom').textContent=s.n;$('info').textContent=detail(s.x);
+if(s.d)lance(s.d*1000);else{$('t').textContent=s.x[2]||'GO';$('act').textContent='Série terminée'}}
+$('act').onclick=function(){ac&&ac.resume();if(!pas[i].d){i++;montre()}else if(h){reste=fin-Date.now();stop();this.textContent='Reprendre'}else lance(reste)};
+$('pass').onclick=function(){i++;montre()};
+$('go').onclick=function(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume();try{navigator.wakeLock.request('screen').catch(function(){})}catch(e){}$('debut').hidden=true;$('jeu').hidden=false;montre()};
+addEventListener('hashchange',()=>location.reload());
+</script></body></html>
