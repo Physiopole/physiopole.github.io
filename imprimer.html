@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Impression · Physiopole</title>
+<style>
+body{margin:0 auto;max-width:720px;padding:20px;font:15px/1.5 system-ui,sans-serif;color:#1e2619;background:#fff}
+h1{margin:4px 0}.k{color:#3f6420;font-weight:800;letter-spacing:.15em;text-transform:uppercase;border-bottom:4px solid #7cc142;padding-bottom:6px}
+table{border-collapse:collapse;width:100%;margin-top:14px}th,td{border:1px solid #ccd5c2;padding:8px;text-align:center}th{background:#f1f7ea}td:first-child{text-align:left}
+button{font:700 1.1rem system-ui;border:0;border-radius:99px;padding:14px 26px;margin-top:20px;background:#7cc142}
+@media print{button{display:none}body{padding:0}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}tr{break-inside:avoid}}
+</style></head><body>
+<div class="k">Cabinet Physiopole</div><h1 id="titre">Bilan</h1><div id="date"></div>
+<table id="tab"></table>
+<button id="go">Imprimer</button>
+<script>
+var S={t:'',l:[]};try{S=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch(e){}
+if(S.t)document.getElementById('titre').textContent=S.t;
+document.getElementById('date').textContent='Date : '+new Date().toLocaleDateString('fr-FR');
+var T=document.getElementById('tab'),tete=T.insertRow();(Array.isArray(S.c)?S.c:['Mesure','Gauche','Droite','Écart']).forEach(function(v){var c=document.createElement('th');c.textContent=v;tete.appendChild(c)});
+(Array.isArray(S.l)?S.l:[]).forEach(function(l){var r=document.getElementById('tab').insertRow();l.forEach(function(v){r.insertCell().textContent=v})});
+document.getElementById('go').onclick=function(){window.print()};
+addEventListener('hashchange',function(){location.reload()});
+</script></body></html>
